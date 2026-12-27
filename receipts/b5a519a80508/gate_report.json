@@ -1,6 +1,6 @@
 {
   "schema": "asbb-release-gate/1.1",
-  "generated_at": "2026-11-15T19:06:44.602945+00:00",
+  "generated_at": "2026-12-27T12:13:27.418623+00:00",
   "collection_dir": "collections/transcriptomics/v2",
   "corpus_path": "collections/transcriptomics/v2/corpus.yaml",
   "mode": "strict",
@@ -54,7 +54,7 @@
   },
   "binding": {
     "payload": {
-      "sha256": "f816f2794c32303f319b9fb07bd6bdd400331a9e4fa483c6f654f12ecb683022",
+      "sha256": "19849405332e335a6c8249d1be6c4f9a089d8caaadfdf70efb55f422c1609f22",
       "entries": [
         {
           "path": ".claude-plugin",
@@ -68,7 +68,7 @@
         {
           "path": ".zenodo.json",
           "bytes": 2674,
-          "sha256": "6fe1edcf94b204450073eb3dc74074d16bd31d2a64475ab70301fe42b3188188"
+          "sha256": "05f0edb6214dbfc57164d4a6168ec48286f5f0202dc5adc2e8ab164fd84c5bf3"
         },
         {
           "path": "CITATION.cff",
@@ -9825,8 +9825,8 @@
         },
         {
           "path": "leaves/cell-crowding-visualization/SKILL.md",
-          "bytes": 9094,
-          "sha256": "9c75015c6c35e0f109da812e8e668fa438c0b514f81da8640913b8a209c4a230"
+          "bytes": 10301,
+          "sha256": "e63b00f7372ed861fcc60489e39079269afcfa8351d57df27d5ded04cb6e1f13"
         },
         {
           "path": "leaves/cell-cycle-age-distribution-modeling",
@@ -18789,8 +18789,8 @@
         },
         {
           "path": "leaves/covariate-adjusted-spatial-modeling/SKILL.md",
-          "bytes": 8391,
-          "sha256": "1f0a1b5d8bb20d2c70855cd666440e02fd0a52fe674237705d572c8e98f992c2"
+          "bytes": 9893,
+          "sha256": "a580c8281997df51317ed4e5db4cc5774e692e0ca28b4cdd4ac48e581c57ebc5"
         },
         {
           "path": "leaves/covariate-encoded-trajectory-modelling",
@@ -24153,8 +24153,8 @@
         },
         {
           "path": "leaves/developmental-trajectory-embedding-evaluation/SKILL.md",
-          "bytes": 7802,
-          "sha256": "5a2416112a366b5d2f6e448809a02dcc84f4760f418fea13fc66ba2c3eed1593"
+          "bytes": 8972,
+          "sha256": "90ee0d9efbc6bf5a7d389e1c567368f4b1d057da3296009df685a2f8d963644b"
         },
         {
           "path": "leaves/developmental-trajectory-visualization",
@@ -32235,8 +32235,8 @@
         },
         {
           "path": "leaves/gaussian-process-length-scale-estimation/SKILL.md",
-          "bytes": 8828,
-          "sha256": "037fad7970b9356a6aff9cdd589e04cabbd759daa9c9731cd414e5a3f46430e2"
+          "bytes": 9161,
+          "sha256": "11aa9f40414ba48638920c10b25bd7b5aa506df2085b95b474484af1c62f9b2d"
         },
         {
           "path": "leaves/gaussian-process-regression-3d-expression-modeling",
@@ -33432,8 +33432,8 @@
         },
         {
           "path": "leaves/gene-gene-correlation-analysis/SKILL.md",
-          "bytes": 7279,
-          "sha256": "f8e45d247e749900cf3a848ec36bf21b339abe7943c6a322b6ef871fcec2991a"
+          "bytes": 7792,
+          "sha256": "f224d2c01239cb92560ffe35b8c76dda76713a67e9251d9a95546bfcb980cf08"
         },
         {
           "path": "leaves/gene-gene-correlation-matrix-analysis",
@@ -44745,8 +44745,8 @@
         },
         {
           "path": "leaves/knn-cell-type-classification-evaluation--a267ca10cb0ac40e/SKILL.md",
-          "bytes": 7821,
-          "sha256": "0e8876d2f8cd5f814b95e463f7563b97f56eb39c871d54427a03caba9010b68d"
+          "bytes": 9200,
+          "sha256": "0c6a58306ccd6012f3214448bebd6b6015a36080693ac85d016fefa8aa49ae9e"
         },
         {
           "path": "leaves/knn-cell-type-classification-evaluation--a9262fe50a684fb5",
@@ -44808,8 +44808,8 @@
         },
         {
           "path": "leaves/knn-cross-validated-classification-benchmark/SKILL.md",
-          "bytes": 7193,
-          "sha256": "5de93c63c80cd518e2053d9a26f30053f69ad4a1b0c639bb8111029d74f91ffa"
+          "bytes": 8354,
+          "sha256": "153127ed33e2f242c25c929428778c9d1c9070d6b506a9fe830900201ae483a8"
         },
         {
           "path": "leaves/knn-cross-validation-classification",
@@ -48507,8 +48507,8 @@
         },
         {
           "path": "leaves/logistic-regression-benchmarking-across-batch-correction-methods/SKILL.md",
-          "bytes": 9656,
-          "sha256": "46b9b91fc2898f358c2c5e2056a5fb59f036d6f891a41c4eff8ff69ef86e7925"
+          "bytes": 10768,
+          "sha256": "737cef627fcfd38d63381b2c0bb190557c1bc4fd3b61954b163ef6fd63411b93"
         },
         {
           "path": "leaves/logistic-regression-cell-type-classification",
@@ -55302,8 +55302,8 @@
         },
         {
           "path": "leaves/multilevel-batch-vector-specification/SKILL.md",
-          "bytes": 7568,
-          "sha256": "a230c983a707d1dfcad41672920dda9dded18fef237c92e4b2ad14d94a737d94"
+          "bytes": 8372,
+          "sha256": "16ec7bc6a7eead68528ab7191d82f33c9f168c57524eb70a84b4aaba63264186"
         },
         {
           "path": "leaves/multimapping-read-family-level-aggregation",
@@ -55491,8 +55491,8 @@
         },
         {
           "path": "leaves/multiome-rna-atac-integration/SKILL.md",
-          "bytes": 7899,
-          "sha256": "b01fdb54723cd4a87b8db8ad566163f43fb739c07629432404e213c407afe9ad"
+          "bytes": 7986,
+          "sha256": "9a5779de7d94607183bb5cf6c31a5081f33b985c54a6520cd85bf3e5240229ad"
         },
         {
           "path": "leaves/multiomic-baseline-method-reproduction",
@@ -56445,8 +56445,8 @@
         },
         {
           "path": "leaves/nearest-neighbor-gaussian-process-fitting/SKILL.md",
-          "bytes": 8077,
-          "sha256": "97543dad6a1ebc54c92c7419306976be526d6846c19c9a2c6d04ce32c5be2455"
+          "bytes": 8372,
+          "sha256": "23e10100abc906616b9ce0233e6a581d263f446a8f38b6a9dfa3ad4127946d9d"
         },
         {
           "path": "leaves/nearest-neighbor-graph-construction",
@@ -66642,8 +66642,8 @@
         },
         {
           "path": "leaves/pseudotime-correlation-analysis--03d8603e0f44300e/SKILL.md",
-          "bytes": 8275,
-          "sha256": "9139e6cd0491437b41ed8702ea2d145902be87c76ef843267443f3d6286386af"
+          "bytes": 9454,
+          "sha256": "56dcb1862db1b3f666e694e3a6ad2adc7a08ecf9898c9f29e4cc0c705beb5c9b"
         },
         {
           "path": "leaves/pseudotime-correlation-analysis--986cd07af769d7ae",
@@ -74148,8 +74148,8 @@
         },
         {
           "path": "leaves/scphere-model-training-and-inference/SKILL.md",
-          "bytes": 8388,
-          "sha256": "abff4dec322d2c8cbbcb7dc6ed60f9c7dd75f26439a44126e7d236fa711da548"
+          "bytes": 9604,
+          "sha256": "3be320488adf973db65202d35e9d138c8ce7682781a0ad3f632da7829cdefabc"
         },
         {
           "path": "leaves/scpred-eigengene-classifier-training",
@@ -74328,8 +74328,8 @@
         },
         {
           "path": "leaves/scrna-dimensionality-reduction-benchmarking/SKILL.md",
-          "bytes": 9093,
-          "sha256": "c1dd3593725c57fcf98a3e966cbd4ea50dbecef994d775bdbbfa1289dc2bcf34"
+          "bytes": 10315,
+          "sha256": "f21f0cf62a8ef9250f0caa6d0498ec45001508e62a5eeedb67c1a1de8e3be499"
         },
         {
           "path": "leaves/scrna-dropout-imputation",
@@ -75921,8 +75921,8 @@
         },
         {
           "path": "leaves/scrna-seq-variational-autoencoder-training/SKILL.md",
-          "bytes": 9378,
-          "sha256": "ded74f95dd30a13d88e79cc59029b43f9b7b8fac8064e9976f38e53f7e85f8a9"
+          "bytes": 10527,
+          "sha256": "97fd4aef03c120ea60536b965448bd17346b3cf01931369a58fd7dab32cc212b"
         },
         {
           "path": "leaves/scrna-seq-yan-dataset-processing",
@@ -78720,8 +78720,8 @@
         },
         {
           "path": "leaves/silhouette-score-cell-type-evaluation/SKILL.md",
-          "bytes": 8749,
-          "sha256": "b89e4622c91336df1bbc0ed8fb1cdc075ea7a6d2d9a8d0b636db51ccecf28865"
+          "bytes": 9883,
+          "sha256": "931df5dfee6d00cdfacec2e5017c6d0751df0598eb435e06b737b84df1820a94"
         },
         {
           "path": "leaves/silhouette-score-clustering-evaluation",
@@ -89115,8 +89115,8 @@
         },
         {
           "path": "leaves/spatial-transcriptomics-dataset-subsampling/SKILL.md",
-          "bytes": 8390,
-          "sha256": "ae4d18984abb91f13f99d1a9bd41523c99c1554e47c271f11f0bc8903c91a1cb"
+          "bytes": 9695,
+          "sha256": "cb494638003f055e65277ca1e68a91cf0956a2b02963eab1354a6660a34cd1b9"
         },
         {
           "path": "leaves/spatial-transcriptomics-deconvolution-benchmarking",
@@ -89934,8 +89934,8 @@
         },
         {
           "path": "leaves/spherical-vmf-latent-embedding/SKILL.md",
-          "bytes": 9774,
-          "sha256": "e05665208f1f112532360fdd33fae2238d245d43c3ffcb63011ac4198e274276"
+          "bytes": 10884,
+          "sha256": "8ae0c971ebe7f47b57138b91aeba61b8726c7f16ac21b74710e506d5af9433aa"
         },
         {
           "path": "leaves/spheroid-radial-density-modeling",
@@ -92265,8 +92265,8 @@
         },
         {
           "path": "leaves/svg-methods-vs-hvg-feature-ranking/SKILL.md",
-          "bytes": 8882,
-          "sha256": "e23e15a4237b0e2cdd974ddd9e3957fe595e4ce37980fb68c49c53dfd36d3d16"
+          "bytes": 8901,
+          "sha256": "f380fec75e24391ae7426ae7f7fd2b46a8e6455f33cd2e80457f4840c98ba7b1"
         },
         {
           "path": "leaves/svg-rank-reproducibility-evaluation-against-known-markers",
@@ -97089,8 +97089,8 @@
         },
         {
           "path": "leaves/tsne-umap-dimensionality-reduction-benchmarking/SKILL.md",
-          "bytes": 7905,
-          "sha256": "4f9cee10f49dfd59e52142233661250d6ecee4facd570d3a47d3d082cfce9e2e"
+          "bytes": 9139,
+          "sha256": "e0b40230b0ac94de55933eb9c7865ed80ddac52fe0150b694da1d4c4e80e3dfc"
         },
         {
           "path": "leaves/tsne-umap-embedding-generation",
@@ -99861,8 +99861,8 @@
         },
         {
           "path": "leaves/vmf-vae-spherical-embedding-of-scrnaseq/SKILL.md",
-          "bytes": 9211,
-          "sha256": "fffabfe814bdebc6c3ac8a415c30dc9c723b4bfcf25a66f1f9639e1dde80c72f"
+          "bytes": 10341,
+          "sha256": "f89e7192ca0b31361f30e46401f98bb7d8b5dba13e3ad94302d5c5b338764cb0"
         },
         {
           "path": "leaves/volcano-plot-gene-set-reproduction",
@@ -99915,8 +99915,8 @@
         },
         {
           "path": "leaves/von-mises-fisher-spherical-latent-modeling/SKILL.md",
-          "bytes": 8368,
-          "sha256": "68c27cec12ac5a8f83fe533b3c703a433440f132bf75c11350100188587bfd7b"
+          "bytes": 9507,
+          "sha256": "72c95200050d56c8b7b329f39e560bb707eb5ca81036132d580e663b2dbb9d05"
         },
         {
           "path": "leaves/voom-differential-expression-analysis",
@@ -112015,13 +112015,13 @@
         6
       ],
       "hard_gate": true,
-      "summary": "P2 classes: strict=93, known text licence permissive=357, unknown text licence=0; permissive regime=357 (includes known permissive and unknown text licence). Strict when non-OA, or when the text licence is known and not permissive; unknown text licence follows the access-only rule. Strict per-span cap 300 chars and cumulative cap 1500 chars/DOI; near-verbatim similarity is checked for all spans. (36969 verbatim spans scanned)",
+      "summary": "P2 classes: strict=93, known text licence permissive=357, unknown text licence=0; permissive regime=357 (includes known permissive and unknown text licence). Strict when non-OA, or when the text licence is known and not permissive; unknown text licence follows the access-only rule. Strict per-span cap 300 chars and cumulative cap 1500 chars/DOI; near-verbatim similarity is checked for all spans. (36973 verbatim spans scanned)",
       "n_findings": 0,
       "details": [],
       "scope": "evidence spans",
       "required": true,
       "counts": {
-        "checked": 36969,
+        "checked": 36973,
         "skipped": 0,
         "missing": 0,
         "failed": 0
@@ -112030,7 +112030,7 @@
         "inspected_files": 11256,
         "files_without_spans": 1973,
         "missing_files": 0,
-        "parser_one_line": 35268,
+        "parser_one_line": 35272,
         "parser_multiline": 1701,
         "parser_embedded_quote": 1534,
         "parser_unterminated": 3,
@@ -112046,13 +112046,13 @@
         6
       ],
       "hard_gate": true,
-      "summary": "Two-tier PII / dual-use scan of verbatim quote spans (pii_config=2026-10-29.1).  (36969 spans scanned)",
+      "summary": "Two-tier PII / dual-use scan of verbatim quote spans (pii_config=2026-10-29.1).  (36973 spans scanned)",
       "n_findings": 0,
       "details": [],
       "scope": "evidence spans",
       "required": true,
       "counts": {
-        "checked": 36969,
+        "checked": 36973,
         "skipped": 0,
         "missing": 0,
         "failed": 0
@@ -112061,7 +112061,7 @@
         "inspected_files": 11256,
         "files_without_spans": 1973,
         "missing_files": 0,
-        "parser_one_line": 35268,
+        "parser_one_line": 35272,
         "parser_multiline": 1701,
         "parser_embedded_quote": 1534,
         "parser_unterminated": 3
@@ -112323,5 +112323,5 @@
       "coverage": {}
     }
   ],
-  "receipt_sha256": "b6785a3c09f92f29d738bfd08a25ccb302760743442b70f49e39c814618d2f6c"
+  "receipt_sha256": "b26bd45cb29431d47e196ecddd65a805c2157774191472180690fbb3eccd39a3"
 }

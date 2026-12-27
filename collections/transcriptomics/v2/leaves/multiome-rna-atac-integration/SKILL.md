@@ -81,7 +81,7 @@ Use when a paired RNA+ATAC (multiome) single-cell dataset needs decision-level i
 
 ## How to apply
 
-Download the Multiome PBMC h5 from 10x Genomics and run QC: filter RNA cells with min_genes<300, min_counts<500, or pct_counts_mt>20%, and require >=1000 ATAC peaks per nucleus, retaining ~10,991 nuclei. Normalize both modalities to logarithmic CPTT, select hypervariable features (RNA top 3000 genes, ATAC top 100,000 peaks), build neighbor graphs (n_neighbor=15), reduce dimensions (RNA n_pc=15, ATAC n_pc=100), and run Leiden at resolutions 1, 2, and 3 per modality. Concatenate the processed RNA and ATAC AnnData objects via scTriangulate.preprocessing.concat_rna_and_other, then invoke scTriangulate lazy_run (v0.9.0) with win_fraction_cutoff=0.35 and add_metrics='tfidf5' so Shapley-based coalitional iteration mixes and matches the six conflicting annotation sets. Overlay reference-assigned identities and compute per-cluster modality contributions as the rank-weighted sum of RNA and ATAC markers among each cluster's top-20 marker list. Finally, compute Homogeneity, Completeness, and V-Measure (harmonic mean) of the scTriangulate solution versus silver-standard references and each individual clustering solution, writing metrics to multiome_pbmc_sctriangulate_metrics.csv.
+Download the Multiome PBMC h5 from 10x Genomics and run QC: remove nuclei with fewer than 300 genes, fewer than 500 counts or more than 20% mitochondrial counts, and keep only nuclei with at least 1000 ATAC peaks, retaining ~10,991 nuclei. Normalize both modalities to logarithmic CPTT, select hypervariable features (RNA top 3000 genes, ATAC top 100,000 peaks), build neighbor graphs (n_neighbor=15), reduce dimensions (RNA n_pc=15, ATAC n_pc=100), and run Leiden at resolutions 1, 2, and 3 per modality. Concatenate the processed RNA and ATAC AnnData objects via scTriangulate.preprocessing.concat_rna_and_other, then invoke scTriangulate lazy_run (v0.9.0) with win_fraction_cutoff=0.35 and add_metrics='tfidf5' so Shapley-based coalitional iteration mixes and matches the six conflicting annotation sets. Overlay reference-assigned identities and compute per-cluster modality contributions as the rank-weighted sum of RNA and ATAC markers among each cluster's top-20 marker list. Finally, compute Homogeneity, Completeness, and V-Measure (harmonic mean) of the scTriangulate solution versus silver-standard references and each individual clustering solution, writing metrics to multiome_pbmc_sctriangulate_metrics.csv.
 
 ## Related tools
 
@@ -98,7 +98,7 @@ sctri = ScTriangulate(dir='./output', adata=adata, query=['rna_leiden_1','rna_le
 
 - multiome_pbmc_sctriangulate_metrics.csv exists with Homogeneity, Completeness, and V-Measure fields populated
 - scTriangulate's V-Measure/Completeness exceed those of each individual RNA or ATAC Leiden clustering (reproducing Supplementary Fig. 5d)
-- ~10,991 nuclei retained after QC (RNA min_genes<300, min_counts<500, pct_counts_mt>20%; >=1000 ATAC peaks per nucleus)
+- ~10,991 nuclei retained after QC (removed: fewer than 300 genes, fewer than 500 counts or more than 20% mitochondrial counts; kept: at least 1000 ATAC peaks per nucleus)
 - Marker analysis recovers classical, intermediate, and inflammatory CD14 monocytes, distinct CD4 T-cell subsets, and CASC15-defined innate lymphoid cells
 - Unstable clusters are pruned per win_fraction_cutoff=0.35 and reclassified by nearest-neighbor strategy
 

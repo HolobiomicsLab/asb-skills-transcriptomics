@@ -103,7 +103,7 @@ Use when benchmarking dimensionality-reduction embeddings of small UMI count mat
 
 ## How to apply
 
-Load each small UMI count matrix with scPhere's read_mtx, transpose to cells x genes, and densify. Build two SCPHERE models per dataset with z_dim=2, observation_dist='nb', seed=0: one with latent_dist='vmf' (spherical) and one with a normal (Euclidean) latent prior; since these small datasets have no batch factors, set n_batch=0 and use an artificial all -1 batch vector, which per the README does not influence results. Train each with Trainer(max_epoch=250, mb_size=128, learning_rate=0.001), then embed all cells via model.encode and compute baseline t-SNE, UMAP, and PHATE embeddings on the same matrices. Visualize the spherical embeddings (3D PlotSphere-style rendering or car2sph 2D spherical-coordinate projection) and compute Silhouette scores of cell-type labels for each method; aggregate across the four datasets and compare against the pattern in the paper's Supplementary Figs. 1-3.
+Load each small UMI count matrix with scPhere's read_mtx, transpose to cells x genes, and densify. Build two SCPHERE models per dataset with z_dim=2, observation_dist='nb', seed=0: one with latent_dist='vmf' (spherical) and one with a normal (Euclidean) latent prior; since these small datasets have no batch factors, set n_batch=0 and use an artificial all -1 batch vector, which per the README does not influence results. Train each with Trainer(max_epoch=n_epochs, mb_size=128, learning_rate=0.001), then embed all cells via model.encode and compute baseline t-SNE, UMAP, and PHATE embeddings on the same matrices. Visualize the spherical embeddings (3D PlotSphere-style rendering or car2sph 2D spherical-coordinate projection) and compute Silhouette scores of cell-type labels for each method; aggregate across the four datasets and compare against the pattern in the paper's Supplementary Figs. 1-3. Set n_epochs by the number of cells, as the article does: 2000 below 10,000 cells, 500 between 10,000 and 100,000, 250 for its immune dataset. For any other size it gives no number: choose one and report it. The README uses 250 in both its demo and its example. By this rule, the article's four small datasets (1378 to 3314 cells) call for 2000 epochs.
 
 ## Related tools
 
@@ -118,19 +118,23 @@ Load each small UMI count matrix with scPhere's read_mtx, transpose to cells x g
 ## Examples
 
 ```
-model = SCPHERE(n_gene=x.shape[1], n_batch=0, z_dim=2, latent_dist='vmf', observation_dist='nb', seed=0); batch = np.zeros(x.shape[0]) * -1; trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=250, mb_size=128, learning_rate=0.001); z_mean = model.encode(x, batch)
+cells, study_immune_data = x.shape[0], False  # True only for the immune cells of the article
+n_epochs = 2000 if cells < 10000 else 500 if 10000 < cells < 100000 else 250 if study_immune_data else None
+if n_epochs is None: raise ValueError("the article gives no number of epochs for this size: choose one and report it")
+model = SCPHERE(n_gene=x.shape[1], n_batch=0, z_dim=2, latent_dist='vmf', observation_dist='nb', seed=0); batch = np.zeros(x.shape[0]) * -1; trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=n_epochs, mb_size=128, learning_rate=0.001); trainer.train(); z_mean = model.encode(x, batch)
 ```
 
 ## Evaluation signals
 
 - The vMF spherical embeddings show no central crowding — cell posterior means do not overlap at the origin, unlike the normal-prior VAE embeddings
 - Silhouette scores of cell-type labels rank methods qualitatively as reported in Supplementary Figs. 1-3 across the four small datasets
-- Training completes 250 epochs with logged log-likelihood and KL-divergence traces (plot_trace output) showing convergence
+- Training completes the chosen number of epochs with logged log-likelihood and KL-divergence traces (plot_trace output) showing convergence
 - Encoded spherical embeddings lie on the unit hypersphere and render correctly within PlotSphere's [-1,1] axis limits
 - Expert visual check of figures against the paper's Supplementary Figs. 1-3 pattern
 
 ## Limitations
 
+- Number of epochs: the article trains for 2000 epochs below 10,000 cells, for 500 between 10,000 and 100,000, and for 250 on its immune dataset, which it describes here as "more than 2,000,000 cells" and elsewhere as 210,614 cells. It says nothing for exactly 10,000 or 100,000 cells, nor for other datasets above 100,000 cells. The README uses 250 epochs twice: in its demo on the blood cells, by the names of the files, and in its example on colon epithelial cells, of which the article counts 64,457.
 - Normal-prior VAEs encourage low-dimensional representations of all cells to group in the center of the latent space, causing cell crowding even for distinct cell types — this is the artifact being benchmarked, not a scPhere failure
 - Embedding data effectively distributed on a hypersphere (sparse droplet data under cosine distance) into Euclidean space introduces significant distortion, so Euclidean baselines may be structurally disadvantaged
 - Demo/training runtime: the README notes the demo script takes about 2 minutes; TF1.14 / tensorflow-probability 0.7.0 pin old versions
@@ -140,7 +144,7 @@ model = SCPHERE(n_gene=x.shape[1], n_batch=0, z_dim=2, latent_dist='vmf', observ
 - [intro] small-dataset crowding contrast: "they assume a multidimensional normal prior for the low-dimensional latent variables, which unfortunately encourages the low-dimensional representations of all cells to the group in the center of the"
 - [intro] distortion rationale for spherical embedding: "Embedding data distributed on a hypersphere to a Euclidean space introduces significant distortion for commonly used dimensionality reduction tools"
 - [methods] model construction: "model = SCPHERE(n_gene=x.shape[1], n_batch=[30, 3, 2], z_dim=2, latent_dist='vmf', batch_invariant=False, observation_dist='nb', seed=0)"
-- [methods] training hyperparameters: "trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=250, mb_size=128, learning_rate=0.001)"
+- [readme] training hyperparameters: "trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=250, mb_size=128, learning_rate=0.001)"
 - [readme] no-batch setup: "batch = np.zeros(x.shape[0]) * -1"
 - [readme] latent_dist semantics: "latent_dist: 'vmf' for spherical latent spaces, and 'wn' for hyperbolic latent spaces"
 - [readme] 2D projection of sphere: "We can simply convert the 3D cartesian coordinates to spherical coordinates using the car2sph function."

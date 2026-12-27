@@ -87,7 +87,7 @@ Use when you have cell-type labels and one or more low-dimensional embeddings an
 - Cell-by-gene UMI count matrix (e.g., uc_epi.mtx loaded via scPhere read_mtx, transposed with .transpose().todense())
 - Cell-type label TSV (e.g., uc_epi_celltype.tsv, header=FALSE)
 - Batch annotation vectors (uc_epi_batch_patient.tsv, uc_epi_batch_health.tsv, uc_epi_batch_location.tsv, 0-based)
-- Latent embeddings: scPhere z_mean (uc_epi_latent_250epoch.tsv) and comparator embeddings from t-SNE, UMAP, Harmony, LIGER, Seurat3 CCA
+- Latent embeddings: scPhere z_mean (uc_epi_latent.tsv) and comparator embeddings from t-SNE, UMAP, Harmony, LIGER, Seurat3 CCA
 
 ## Outputs
 
@@ -97,7 +97,7 @@ Use when you have cell-type labels and one or more low-dimensional embeddings an
 
 ## How to apply
 
-Generate each embedding on the same cell-by-gene UMI matrix — e.g., train an SCPHERE vMF model (z_dim=2, observation_dist='nb', seed=0, max_epoch=250, mb_size=128, learning_rate=0.001) with model.encode, and compute comparator embeddings with t-SNE, UMAP, Harmony, LIGER, or Seurat3 CCA. For global-structure benchmarks, assign each cell the label of the nearest cell-type median (global k-NN over cluster centers); for batch-correction benchmarks on the UC colon dataset (30 patients, 3 health statuses, 2 locations from SCP551), train k-NN (k=25) and logistic-regression classifiers on labeled cells and predict held-out or all cells per compartment (stromal, epithelial, immune). Record per-method accuracy per cell type (e.g., knn_accuracy.csv) and rank methods. Correct application requires scPhere to match reported reference accuracies within tolerance and rank above comparators, as in Fig. 2/Fig. 3d–f and Supplementary Figs. 6–9.
+Generate each embedding on the same cell-by-gene UMI matrix — e.g., train an SCPHERE vMF model (z_dim=2, observation_dist='nb', seed=0, max_epoch=n_epochs, mb_size=128, learning_rate=0.001), then embed the cells with model.encode, and compute comparator embeddings with t-SNE, UMAP, Harmony, LIGER, or Seurat3 CCA. For global-structure benchmarks, assign each cell the label of the nearest cell-type median (global k-NN over cluster centers); for batch-correction benchmarks on the UC colon dataset (30 patients, 3 health statuses, 2 locations from SCP551), train k-NN (k=25) and logistic-regression classifiers on labeled cells and predict held-out or all cells per compartment (stromal, epithelial, immune). Record per-method accuracy per cell type (e.g., knn_accuracy.csv) and rank methods. Correct application requires scPhere to match reported reference accuracies within tolerance and rank above comparators, as in Fig. 2/Fig. 3d–f and Supplementary Figs. 6–9. Set n_epochs by the number of cells, as the article does: 2000 below 10,000 cells, 500 between 10,000 and 100,000, 250 for its immune dataset. For any other size it gives no number: choose one and report it. The README uses 250 in both its demo and its example. By this rule, the article's colon epithelial cells (64,457) and stromal cells and glia (26,678) call for 500 epochs, its immune cells (210,614) for 250.
 
 ## Related tools
 
@@ -111,7 +111,10 @@ Generate each embedding on the same cell-by-gene UMI matrix — e.g., train an S
 ## Examples
 
 ```
-model = SCPHERE(n_gene=x.shape[1], n_batch=[30, 3, 2], z_dim=2, latent_dist='vmf', observation_dist='nb', seed=0); z_mean = model.encode(x, batch)
+cells, study_immune_data = x.shape[0], False  # True only for the immune cells of the article
+n_epochs = 2000 if cells < 10000 else 500 if 10000 < cells < 100000 else 250 if study_immune_data else None
+if n_epochs is None: raise ValueError("the article gives no number of epochs for this size: choose one and report it")
+model = SCPHERE(n_gene=x.shape[1], n_batch=[30, 3, 2], z_dim=2, latent_dist='vmf', observation_dist='nb', seed=0); trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=n_epochs, mb_size=128, learning_rate=0.001); trainer.train(); z_mean = model.encode(x, batch)
 ```
 
 ## Evaluation signals
@@ -124,9 +127,10 @@ model = SCPHERE(n_gene=x.shape[1], n_batch=[30, 3, 2], z_dim=2, latent_dist='vmf
 
 ## Limitations
 
+- Number of epochs: the article trains for 2000 epochs below 10,000 cells, for 500 between 10,000 and 100,000, and for 250 on its immune dataset, which it describes here as "more than 2,000,000 cells" and elsewhere as 210,614 cells. It says nothing for exactly 10,000 or 100,000 cells, nor for other datasets above 100,000 cells. The README uses 250 epochs twice: in its demo on the blood cells, by the names of the files, and in its example on colon epithelial cells, of which the article counts 64,457.
 - Accuracy-based evaluation requires deposited cell-type labels; it does not by itself validate trajectory or local structure preservation
 - Hyperbolic ('wn') embeddings lack efficient k-NN tooling per the article's discussion
-- Results depend on training settings (max_epoch=250, mb_size=128, learning_rate=0.001, seed=0); different settings may shift accuracies
+- Results depend on training settings (max_epoch, mb_size=128, learning_rate=0.001, seed=0); different settings may shift accuracies
 
 ## Evidence
 

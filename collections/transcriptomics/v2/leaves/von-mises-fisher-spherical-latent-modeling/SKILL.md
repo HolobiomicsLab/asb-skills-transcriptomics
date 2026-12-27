@@ -86,15 +86,15 @@ Use when scRNA-seq count matrices must be embedded on a hypersphere to avoid Gau
 
 ## Outputs
 
-- Trained scPhere model session (e.g., uc_epi_model_250epoch)
-- Latent embedding TSV of unit-sphere coordinates (e.g., uc_epi_latent_250epoch.tsv)
-- Per-cell log-likelihood TSV (e.g., uc_epi_ll_250epoch.tsv)
+- Trained scPhere model session (e.g., uc_epi_model)
+- Latent embedding TSV of unit-sphere coordinates (e.g., uc_epi_latent.tsv)
+- Per-cell log-likelihood TSV (e.g., uc_epi_ll.tsv)
 - Training trace PNG of log-likelihood and KL-divergence per iteration
 - k-NN / logistic-regression classification accuracies per cell type
 
 ## How to apply
 
-Load a sparse UMI count matrix (e.g., uc_epi.mtx from Single Cell Portal SCP551) with scPhere's read_mtx utility and transpose it, then assemble a 0-based batch vector concatenating patient, health, and location annotations. Build a SCPHERE model with n_gene equal to the gene count, n_batch=[30, 3, 2] (or a single vector), z_dim=2, latent_dist='vmf', observation_dist='nb', and seed=0; set batch_invariant=True (feeding only gene expression to the encoder) when the goal is mapping cells from held-out patients. Train with the Trainer class using max_epoch=250, mb_size=128, and learning_rate=0.001, monitoring the log-likelihood and KL-divergence trace, then save the session with model.save_sess. Embed cells with model.encode (unit-sphere coordinates visualizable in R via PlotSphere/rgl) and compute per-cell log-likelihoods with model.get_log_likelihood; optionally train k-NN classifiers (k=25) on latent coordinates to benchmark batch correction or classify test-patient cells.
+Load a sparse UMI count matrix (e.g., uc_epi.mtx from Single Cell Portal SCP551) with scPhere's read_mtx utility and transpose it, then assemble a 0-based batch vector concatenating patient, health, and location annotations. Build a SCPHERE model with n_gene equal to the gene count, n_batch=[30, 3, 2] (or a single vector), z_dim=2, latent_dist='vmf', observation_dist='nb', and seed=0; set batch_invariant=True (feeding only gene expression to the encoder) when the goal is mapping cells from held-out patients. Train with the Trainer class using max_epoch=n_epochs, mb_size=128, and learning_rate=0.001, monitoring the log-likelihood and KL-divergence trace, then save the session with model.save_sess. Embed cells with model.encode (unit-sphere coordinates visualizable in R via PlotSphere/rgl) and compute per-cell log-likelihoods with model.get_log_likelihood; optionally train k-NN classifiers (k=25) on latent coordinates to benchmark batch correction or classify test-patient cells. Set n_epochs by the number of cells, as the article does: 2000 below 10,000 cells, 500 between 10,000 and 100,000, 250 for its immune dataset. For any other size it gives no number: choose one and report it. The README uses 250 in both its demo and its example. By this rule, the article's 64,457 colon epithelial cells call for 500 epochs.
 
 ## Related tools
 
@@ -107,19 +107,23 @@ Load a sparse UMI count matrix (e.g., uc_epi.mtx from Single Cell Portal SCP551)
 ## Examples
 
 ```
-model = SCPHERE(n_gene=x.shape[1], n_batch=[30, 3, 2], z_dim=2, latent_dist='vmf', batch_invariant=False, observation_dist='nb', seed=0); Trainer(model=model, x=x, batch_id=batch, max_epoch=250, mb_size=128, learning_rate=0.001).train()
+cells, study_immune_data = x.shape[0], False  # True only for the immune cells of the article
+n_epochs = 2000 if cells < 10000 else 500 if 10000 < cells < 100000 else 250 if study_immune_data else None
+if n_epochs is None: raise ValueError("the article gives no number of epochs for this size: choose one and report it")
+model = SCPHERE(n_gene=x.shape[1], n_batch=[30, 3, 2], z_dim=2, latent_dist='vmf', batch_invariant=False, observation_dist='nb', seed=0); Trainer(model=model, x=x, batch_id=batch, max_epoch=n_epochs, mb_size=128, learning_rate=0.001).train()
 ```
 
 ## Evaluation signals
 
-- Training trace shows increasing log-likelihood and tracked KL-divergence over 250 epochs (plotted with plot_trace)
+- Training trace shows increasing log-likelihood and tracked KL-divergence over the chosen number of epochs (plotted with plot_trace)
 - Encoded cell coordinates lie on the unit sphere (|z| ≈ 1; R PlotSphere renders with xlim/ylim/zlim c(-1, 1))
 - k-NN (k=25) and logistic-regression cell-type classification accuracies on scPhere embeddings meet or exceed Harmony, LIGER, and Seurat3 CCA (Fig. 3d-f)
 - Batch-invariant model trained on 18 UC patients classifies 12 held-out test patients with accuracies ~0.79 (stromal), 0.83 (epithelial), 0.82 (immune), close to the all-patient model's 0.80/0.87/0.80 (Fig. 4d-g)
-- All four expected output files exist: *_model_250epoch, *_latent_250epoch.tsv, *_ll_250epoch.tsv, *_train.png
+- All four expected output files exist: *_model, *_latent.tsv, *_ll.tsv, *_train.png
 
 ## Limitations
 
+- Number of epochs: the article trains for 2000 epochs below 10,000 cells, for 500 between 10,000 and 100,000, and for 250 on its immune dataset, which it describes here as "more than 2,000,000 cells" and elsewhere as 210,614 cells. It says nothing for exactly 10,000 or 100,000 cells, nor for other datasets above 100,000 cells. The README uses 250 epochs twice: in its demo on the blood cells, by the names of the files, and in its example on colon epithelial cells, of which the article counts 64,457.
 - scPhere's abilities for imputing missing counts and removing ambient RNA contamination are unvalidated and require further study
 - Estimating uncertainty of aligning cells from batches requires future supervised information
 - Efficient k-NN search tools for hyperbolic embeddings are lacking; semi-supervised annotation, perturbation modeling, and multimodal integration are future extensions, not implemented
@@ -129,6 +133,6 @@ model = SCPHERE(n_gene=x.shape[1], n_batch=[30, 3, 2], z_dim=2, latent_dist='vmf
 - [intro] vMF latent with uniform prior avoids center crowding: "we minimize the distortion by embedding cells to a lower-dimensional hypersphere instead of a low-dimensional Euclidean space"
 - [intro] multilevel batch factors motivation: "current applications of VAEs for scRNA-seq data can only handle a single-batch vector (factor), whereas biologically relevant datasets typically have multiple such factors"
 - [methods] model construction call: "model = SCPHERE(n_gene=x.shape[1], n_batch=[30, 3, 2], z_dim=2, latent_dist='vmf', batch_invariant=False, observation_dist='nb', seed=0)"
-- [methods] training hyperparameters: "trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=250, mb_size=128, learning_rate=0.001)"
+- [readme] training hyperparameters: "trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=250, mb_size=128, learning_rate=0.001)"
 - [readme] batch-invariant mode enables mapping new patients: [evidence span withheld — anchor status: not_found]
 - [discussion] outperforms comparator batch-correction methods: "scPhere performed better than state-of-the-art batch-correction methods such as Harmony, Seurat3 CCA, LIGER"

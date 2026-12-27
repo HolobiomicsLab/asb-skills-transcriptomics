@@ -86,14 +86,14 @@ Use when embedding very large, sparse droplet scRNA-seq UMI count matrices (e.g.
 
 ## Outputs
 
-- *_latent_250epoch.tsv containing vMF z_mean embeddings (3D cartesian coordinates on the unit hypersphere for z_dim=2)
-- *_ll_250epoch.tsv log-likelihoods per cell
-- Trained scPhere model checkpoint (*_model_250epoch*) reloadable via model.save_sess
+- *_latent.tsv containing vMF z_mean embeddings (3D cartesian coordinates on the unit hypersphere for z_dim=2)
+- *_ll.tsv log-likelihoods per cell
+- Trained scPhere model checkpoint (*_model*) reloadable via model.save_sess
 - Training trace PNG of log-likelihood and KL-divergence per iteration
 
 ## How to apply
 
-Read the sparse count matrix with scPhere's read_mtx and transpose it to cell-by-gene form (optionally restricting to ~2000 variable genes for efficiency). Build an SCPHERE model with n_gene=x.shape[1], z_dim=2 (or higher for global-structure benchmarks), latent_dist='vmf' for spherical spaces ('wn' for hyperbolic), observation_dist='nb', and seed=0; supply n_batch lists for multilevel batch factors (e.g., [30, 3, 2] for patient/health/location), or n_batch=0 with an artificial all -1 batch vector when no batches exist. Train with Trainer(max_epoch=250, mb_size=128, learning_rate=0.001), save with model.save_sess, then embed all cells via z_mean = model.encode(x, batch) and write z_mean to a *_latent_250epoch.tsv file; set batch_invariant=True when the trained model must map new patients unseen during training. Evaluate by comparing log-likelihood/KL training traces and, for structure preservation, by global k-NN classification accuracy to major cell types using cell-type medians as cluster centers (scPhere reached 73.53%/92.21% on RGC/HCL vs 47.06%/79.22% t-SNE and 52.94%/83.12% UMAP).
+Read the sparse count matrix with scPhere's read_mtx and transpose it to cell-by-gene form (optionally restricting to ~2000 variable genes for efficiency). Build an SCPHERE model with n_gene=x.shape[1], z_dim=2 (or higher for global-structure benchmarks), latent_dist='vmf' for spherical spaces ('wn' for hyperbolic), observation_dist='nb', and seed=0; supply n_batch lists for multilevel batch factors (e.g., [30, 3, 2] for patient/health/location), or n_batch=0 with an artificial all -1 batch vector when no batches exist. Train with Trainer(max_epoch=n_epochs, mb_size=128, learning_rate=0.001), save with model.save_sess, then embed all cells via z_mean = model.encode(x, batch) and write z_mean to a *_latent.tsv file; set batch_invariant=True when the trained model must map new patients unseen during training. Evaluate by comparing log-likelihood/KL training traces and, for structure preservation, by global k-NN classification accuracy to major cell types using cell-type medians as cluster centers (scPhere reached 73.53%/92.21% on RGC/HCL vs 47.06%/79.22% t-SNE and 52.94%/83.12% UMAP). Set n_epochs by the number of cells, as the article does: 2000 below 10,000 cells, 500 between 10,000 and 100,000, 250 for its immune dataset. For any other size it gives no number: choose one and report it. The README uses 250 in both its demo and its example. By this rule, the article's 64,457 colon epithelial cells call for 500 epochs.
 
 ## Related tools
 
@@ -106,19 +106,23 @@ Read the sparse count matrix with scPhere's read_mtx and transpose it to cell-by
 ## Examples
 
 ```
-model = SCPHERE(n_gene=x.shape[1], n_batch=0, z_dim=2, latent_dist='vmf', observation_dist='nb', seed=0); trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=250, mb_size=128, learning_rate=0.001); trainer.train(); z_mean = model.encode(x, batch)
+cells, study_immune_data = x.shape[0], False  # True only for the immune cells of the article
+n_epochs = 2000 if cells < 10000 else 500 if 10000 < cells < 100000 else 250 if study_immune_data else None
+if n_epochs is None: raise ValueError("the article gives no number of epochs for this size: choose one and report it")
+model = SCPHERE(n_gene=x.shape[1], n_batch=0, z_dim=2, latent_dist='vmf', observation_dist='nb', seed=0); trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=n_epochs, mb_size=128, learning_rate=0.001); trainer.train(); z_mean = model.encode(x, batch)
 ```
 
 ## Evaluation signals
 
-- Training trace shows log-likelihood rising and KL-divergence stabilizing over 250 epochs (plot_trace of trainer.status['log_likelihood'] and 'kl_divergence')
+- Training trace shows log-likelihood rising and KL-divergence stabilizing over the chosen number of epochs (plot_trace of trainer.status['log_likelihood'] and 'kl_divergence')
 - Embedding rows have unit norm (points lie on the unit hypersphere, visualized in PlotSphere with xlim/ylim/zlim = [-1, 1])
 - Global k-NN classification accuracy to major cell types matches reported scPhere values within ~±0.5 pp (73.53% RGC, 92.21% HCL) and ranks above t-SNE (47.06%/79.22%) and UMAP (52.94%/83.12%)
 - Embedding shows reduced central crowding of distinct cell types relative to a normal-prior VAE latent space
-- Output files exist with expected schema: *_latent_250epoch.tsv (cells × 3), *_ll_250epoch.tsv (one log-likelihood per cell), and a reloadable *_model_250epoch* checkpoint
+- Output files exist with expected schema: *_latent.tsv (cells × 3), *_ll.tsv (one log-likelihood per cell), and a reloadable *_model* checkpoint
 
 ## Limitations
 
+- Number of epochs: the article trains for 2000 epochs below 10,000 cells, for 500 between 10,000 and 100,000, and for 250 on its immune dataset, which it describes here as "more than 2,000,000 cells" and elsewhere as 210,614 cells. It says nothing for exactly 10,000 or 100,000 cells, nor for other datasets above 100,000 cells. The README uses 250 epochs twice: in its demo on the blood cells, by the names of the files, and in its example on colon epithelial cells, of which the article counts 64,457.
 - Batch vector must be 0-based; incorrect indexing of n_batch (e.g., [30, 3, 2] for 30 patients, 3 health statuses, 2 locations) will break training
 - Ability to impute missing counts and remove ambient RNA contamination is unvalidated — the article states further studies are required
 - Embedding on a hyperbolic/spherical geometry lacks supporting tooling, e.g., efficient k-NN search tools in hyperbolic space
@@ -127,7 +131,7 @@ model = SCPHERE(n_gene=x.shape[1], n_batch=0, z_dim=2, latent_dist='vmf', observ
 ## Evidence
 
 - [methods] model = SCPHERE(n_gene=x.shape[1], n_batch=[30, 3, 2], z_dim=2, latent_dist='vmf', batch_invariant=False, observation_dist='nb', seed=0): "model = SCPHERE(n_gene=x.shape[1], n_batch=[30, 3, 2], z_dim=2, latent_dist='vmf', batch_invariant=False, observation_dist='nb', seed=0)"
-- [methods] trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=250, mb_size=128, learning_rate=0.001): "trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=250, mb_size=128, learning_rate=0.001)"
+- [readme] trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=250, mb_size=128, learning_rate=0.001): "trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=250, mb_size=128, learning_rate=0.001)"
 - [methods] z_mean = model.encode(x, batch): "z_mean = model.encode(x, batch)"
 - [intro] we minimize the distortion by embedding cells to a lower-dimensional hypersphere instead of a low-dimensional Euclidean space: "we minimize the distortion by embedding cells to a lower-dimensional hypersphere instead of a low-dimensional Euclidean space"
 - [readme] Prepared sparse matrix and using ~2000 variable genes for efficiency.: "# Preparing a sparse matrix and using ~2000 variable genes for efficiency."

@@ -101,7 +101,7 @@ Use when evaluating whether a low-dimensional embedding of small UMI count matri
 
 ## How to apply
 
-Load each small UMI count matrix with scPhere's read_mtx (transposing to cells x genes and densifying), including the bundled example/data CD14+ monocyte/erythroid demo data. Build two SCPHERE models with z_dim=2, observation_dist='nb', seed=0: one with latent_dist='vmf' (spherical) and a variant with a normal (Euclidean) latent prior; since the small datasets have no batch factors, set n_batch=0 and create an artificial all -1 batch vector (batch = np.zeros(x.shape[0]) * -1). Train both with Trainer(max_epoch=250, mb_size=128, learning_rate=0.001) and embed all cells via model.encode(x, batch). Compute t-SNE, UMAP, and PHATE embeddings of the same count matrices as baselines, then visualize the spherical embeddings with a PlotSphere-style 3D rendering or a 2D car2sph spherical-coordinate projection. The normal-prior latents and standard tools should show posterior means crowding at the origin, while the vMF prior spreads cell subsets over the unit hypersphere; quantify this with Silhouette scores of cell-type labels per method, aggregated across the four datasets, rendered as Supplementary Figs. 1–3 style comparisons.
+Load each small UMI count matrix with scPhere's read_mtx (transposing to cells x genes and densifying), including the bundled example/data CD14+ monocyte/erythroid demo data. Build two SCPHERE models with z_dim=2, observation_dist='nb', seed=0: one with latent_dist='vmf' (spherical) and a variant with a normal (Euclidean) latent prior; since the small datasets have no batch factors, set n_batch=0 and create an artificial all -1 batch vector (batch = np.zeros(x.shape[0]) * -1). Train both with Trainer(max_epoch=n_epochs, mb_size=128, learning_rate=0.001) and embed all cells via model.encode(x, batch). Compute t-SNE, UMAP, and PHATE embeddings of the same count matrices as baselines, then visualize the spherical embeddings with a PlotSphere-style 3D rendering or a 2D car2sph spherical-coordinate projection. The normal-prior latents and standard tools should show posterior means crowding at the origin, while the vMF prior spreads cell subsets over the unit hypersphere; quantify this with Silhouette scores of cell-type labels per method, aggregated across the four datasets, rendered as Supplementary Figs. 1–3 style comparisons. Set n_epochs by the number of cells, as the article does: 2000 below 10,000 cells, 500 between 10,000 and 100,000, 250 for its immune dataset. For any other size it gives no number: choose one and report it. The README uses 250 in both its demo and its example. By this rule, the article's 2303 blood cells (2293 CD14+ and 10 erythroid) call for 2000 epochs.
 
 ## Related tools
 
@@ -116,7 +116,10 @@ Load each small UMI count matrix with scPhere's read_mtx (transposing to cells x
 ## Examples
 
 ```
-model = SCPHERE(n_gene=x.shape[1], n_batch=0, z_dim=2, latent_dist='vmf', observation_dist='nb', seed=0); trainer = Trainer(model=model, x=x, batch_id=np.zeros(x.shape[0])*-1, max_epoch=250, mb_size=128, learning_rate=0.001); trainer.train(); z_mean = model.encode(x, batch)
+cells, study_immune_data = x.shape[0], False  # True only for the immune cells of the article
+n_epochs = 2000 if cells < 10000 else 500 if 10000 < cells < 100000 else 250 if study_immune_data else None
+if n_epochs is None: raise ValueError("the article gives no number of epochs for this size: choose one and report it")
+model = SCPHERE(n_gene=x.shape[1], n_batch=0, z_dim=2, latent_dist='vmf', observation_dist='nb', seed=0); trainer = Trainer(model=model, x=x, batch_id=np.zeros(x.shape[0])*-1, max_epoch=n_epochs, mb_size=128, learning_rate=0.001); trainer.train(); z_mean = model.encode(x, batch)
 ```
 
 ## Evaluation signals
@@ -125,10 +128,11 @@ model = SCPHERE(n_gene=x.shape[1], n_batch=0, z_dim=2, latent_dist='vmf', observ
 - Normal-prior (Euclidean) VAE latents visibly group near the origin, demonstrating the crowding pathology
 - Silhouette-score ranking across scPhere-vMF, normal VAE, t-SNE, UMAP, and PHATE qualitatively matches Supplementary Figs. 1–3 (expert visual check)
 - Demo run reproduces example/demo-out outputs: cd14_mono_eryth_latent_250epoch.tsv, cd14_mono_eryth_ll_250epoch.tsv, training trace png, and saved model in ~2 minutes
-- Log-likelihood and KL-divergence training traces decrease smoothly over the 250 epochs
+- Log-likelihood and KL-divergence training traces decrease smoothly over the chosen number of epochs
 
 ## Limitations
 
+- Number of epochs: the article trains for 2000 epochs below 10,000 cells, for 500 between 10,000 and 100,000, and for 250 on its immune dataset, which it describes here as "more than 2,000,000 cells" and elsewhere as 210,614 cells. It says nothing for exactly 10,000 or 100,000 cells, nor for other datasets above 100,000 cells. The README uses 250 epochs twice: in its demo on the blood cells, by the names of the files, and in its example on colon epithelial cells, of which the article counts 64,457.
 - Standard VAEs with a multidimensional normal prior encourage all cells' low-dimensional representations to group in the center of the latent space, causing crowding even for distinct cell types
 - scPhere has been tested only on Python 3.6.7 with TensorFlow 1.14.0 and tensorflow-probability 0.7.0 on Linux and macOS
 - Validation of the crowding comparison relies on expert visual comparison against the supplementary figures rather than an automated metric threshold
@@ -137,6 +141,6 @@ model = SCPHERE(n_gene=x.shape[1], n_batch=0, z_dim=2, latent_dist='vmf', observ
 
 - [intro] Normal-prior crowding rationale: "they assume a multidimensional normal prior for the low-dimensional latent variables, which unfortunately encourages the low-dimensional representations of all cells to the group in the center of the"
 - [methods] Model construction parameters: "model = SCPHERE(n_gene=x.shape[1], n_batch=[30, 3, 2], z_dim=2, latent_dist='vmf', batch_invariant=False, observation_dist='nb', seed=0)"
-- [methods] Trainer hyperparameters: "trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=250, mb_size=128, learning_rate=0.001)"
+- [readme] Trainer hyperparameters: "trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=250, mb_size=128, learning_rate=0.001)"
 - [readme] No-batch-vector variant from README: "For the cases there are no batch vectors, we can set n_batch=0, and create an artificial batch vector (just for running scPhere"
 - [abstract] Crowding resolution claim: "ScPhere addresses multi-level, complex batch factors, facilitates the interactive visualization of large datasets, resolves cell crowding, and uncovers temporal trajectories."
