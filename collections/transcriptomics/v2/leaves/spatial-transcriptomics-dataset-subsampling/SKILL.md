@@ -27,8 +27,8 @@ tools:
   role: Underlying algorithm used by nnSVG for nearest-neighbor Gaussian process model
     fitting and parameter estimation
 - name: scran
-  role: Normalization (computeLibraryFactors, logNormCounts) applied to each subsample
-    before timing runs
+  role: Normalization (computeLibraryFactors, logNormCounts), done here once on all
+    the locations, before the subsamples are drawn
 provenance:
   source_task_ids:
   - task_004
@@ -87,7 +87,7 @@ Use when benchmarking computational scalability of an SRT method — e.g. verify
 
 ## How to apply
 
-Load the Visium human dorsolateral prefrontal cortex (DLPFC) dataset (e.g. Visium_humanDLPFC from STexampleData: 33538 genes × 4992 spots, 3639 over-tissue spots) and subsample it across a grid of spot counts (n = 200 to 3639); similarly subsample the Slide-seqV2 mouse hippocampus dataset across a grid of bead counts (n = 1000 to 53208). Preprocess each subsample consistently: keep spots over tissue, apply gene filtering (remove mitochondrial genes; retain genes with at least 3 counts in at least 0.5% of spatial locations), compute logcounts with scran (computeLibraryFactors + logNormCounts), since runtime depends on the number of genes and filtering stringency must be held fixed. Run the method on each subsample for a single gene with gene-specific nearest-neighbor Gaussian process fitting, executing on a single processor core and repeating 10 times per gene to obtain stable timing measurements. Record elapsed runtime for each subsample size and repetition into a timing table, then plot runtime versus number of spatial locations for both platforms and confirm the fitted curve is approximately linear (near-linear trend as in Fig. 3a-b of the nnSVG paper).
+Load the Visium human dorsolateral prefrontal cortex (DLPFC) dataset (e.g. Visium_humanDLPFC from STexampleData: 33538 genes × 4992 spots, 3639 over-tissue spots) and subsample it across a grid of spot counts (n = 200 to 3639); similarly subsample the Slide-seqV2 mouse hippocampus dataset across a grid of bead counts (n = 1000 to 53208). The study draws these subsamples without quality control or filtering of the locations: the largest size is every spot over the tissue for Visium and every bead for Slide-seqV2, low-quality and unannotated ones included. It times a single gene, 10 times at each size, on a single processor core, so a filter on low-expressed genes plays no part in this test. Compute logcounts with scran (computeLibraryFactors + logNormCounts) once on all the locations, then draw the subsamples; the article does not say in which order it did this. Take one gene, the same at every size: check that it is found once, and that its logcounts still vary in each subsample. Fit the nearest-neighbor Gaussian process of that gene on each subsample. Record elapsed runtime for each subsample size and repetition into a timing table, then plot runtime versus number of spatial locations for both platforms and test how runtime grows with that number. The nnSVG paper reports a linear trend (Fig. 3a-b): it is a result to compare with, not a condition to meet. The study also times its whole datasets, which is another measurement: it keeps the annotated locations that pass quality control and filters the low-expressed genes. The thresholds it gives for its analyses differ by dataset: genes with at least 3 counts in at least 0.5% of locations for Visium human DLPFC, at least 1 count in at least 1% for Slide-seqV2 mouse HPC, at least 5 counts in at least 1% for ST mouse OB.
 
 ## Related tools
 
@@ -95,20 +95,24 @@ Load the Visium human dorsolateral prefrontal cortex (DLPFC) dataset (e.g. Visiu
 - **STexampleData** (Provides the Visium_humanDLPFC example dataset used for spot-count downsampling)
 - **SpatialExperiment** (Bioconductor container holding counts, spatial coordinates, and per-gene results (rowData incl. runtime column)) — https://bioconductor.org/packages/SpatialExperiment
 - **BRISC** (Underlying algorithm used by nnSVG for nearest-neighbor Gaussian process model fitting and parameter estimation)
-- **scran** (Normalization (computeLibraryFactors, logNormCounts) applied to each subsample before timing runs)
+- **scran** (Normalization (computeLibraryFactors, logNormCounts), done here once on all the locations, before the subsamples are drawn)
 
 ## Examples
 
 ```
-set.seed(123); spe <- Visium_humanDLPFC(); spe <- spe[, colData(spe)$in_tissue == 1]; spe <- filter_genes(spe); spe <- nnSVG(spe, n_threads = 1)
+# one size of the Visium grid. The gene, the order of the steps and what is timed are choices of this example, not of the article
+set.seed(123); spe <- Visium_humanDLPFC(); spe <- spe[, colData(spe)$in_tissue == 1]; spe <- computeLibraryFactors(spe); spe <- logNormCounts(spe)
+gene <- which(rowData(spe)$gene_name == "MOBP"); stopifnot(length(gene) == 1)
+one <- spe[gene, sample(ncol(spe), 1000)]; stopifnot(var(as.numeric(logcounts(one))) > 0)
+system.time(nnSVG(one, n_threads = 1))[["elapsed"]]  # the whole call; repeat 10 times at each size
 ```
 
 ## Evaluation signals
 
-- The fitted runtime-vs-locations curve is approximately linear (near-linear trend) for both the Visium DLPFC and Slide-seqV2 HPC datasets, reproducing Fig. 3a-b.
-- Timing is based on 10 repetitions per gene on a single processor core, giving stable elapsed-time measurements.
-- nnSVG's per-gene runtime is recorded in the rowData 'runtime' column of the SpatialExperiment output and matches the timing table.
-- Gene filtering (mitochondrial removal; ≥3 counts in ≥0.5% of locations) is applied identically to every subsample so runtime differences reflect location count only.
+- The relation between runtime and number of locations is tested, not assumed: the fit is reported with its departures from a straight line. For comparison, the article reports a linear trend on both the Visium DLPFC and Slide-seqV2 HPC datasets (Fig. 3a-b).
+- Timing is based on 10 repetitions at each size on a single processor core, and the spread of the repetitions is reported.
+- What is timed is stated, and is the same at every size. The rowData 'runtime' column of nnSVG covers the BRISC estimation of a gene alone, not the ordering of the locations, computed before it. The article does not say which of the two its figure times.
+- The same single gene is timed at every size, found once in the data and with logcounts that vary in each subsample, so that runtime differences reflect location count only.
 - Subsample sizes span the stated grids (n = 200–3639 spots for Visium; n = 1000–53208 beads for Slide-seqV2).
 
 ## Limitations

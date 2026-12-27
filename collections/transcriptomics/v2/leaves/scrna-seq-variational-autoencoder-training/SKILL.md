@@ -93,15 +93,15 @@ Use when a UMI count matrix (cells x genes) needs low-dimensional embedding for 
 
 ## Outputs
 
-- Trained scPhere model checkpoint (e.g., uc_epi_model_250epoch via model.save_sess)
-- Latent embedding TSV of cell coordinates on the sphere/Poincaré disk (e.g., uc_epi_latent_250epoch.tsv)
-- Per-cell log-likelihood TSV (e.g., uc_epi_ll_250epoch.tsv)
+- Trained scPhere model checkpoint (e.g., uc_epi_model via model.save_sess)
+- Latent embedding TSV of cell coordinates on the sphere/Poincaré disk (e.g., uc_epi_latent.tsv)
+- Per-cell log-likelihood TSV (e.g., uc_epi_ll.tsv)
 - Training trace PNG of log-likelihood and KL-divergence per iteration
 - k-NN / logistic-regression classification accuracy comparisons against t-SNE, UMAP, PHATE, Harmony, LIGER, Seurat3 CCA
 
 ## How to apply
 
-Load the sparse count matrix with scPhere's read_mtx and transpose to cells x genes (e.g., the UC colon mucosa epithelial matrix uc_epi.mtx from Single Cell Portal SCP551), then build a SCPHERE model with n_gene equal to the gene count, n_batch=[30, 3, 2] for the three 0-based batch vectors (patient, health, location), z_dim=2, latent_dist='vmf' (spherical) or 'wn' (hyperbolic), observation_dist='nb', and seed=0; for datasets without batch factors set n_batch=0 with an artificial all -1 batch vector. Train with Trainer using max_epoch=250, mb_size=128, learning_rate=0.001, monitoring log-likelihood and KL-divergence traces via plot_trace. Set batch_invariant=True so only gene expression feeds the encoder, enabling mapping of new (held-out) patients unseen during training. Save the model with model.save_sess, embed cells with model.encode(x, batch), and compute per-cell log-likelihoods with model.get_log_likelihood. Benchmark against t-SNE/UMAP/PHATE embeddings or batch-correction methods (Harmony, LIGER, Seurat3 CCA) using k-NN and logistic-regression cell-type classification accuracy.
+Load the sparse count matrix with scPhere's read_mtx and transpose to cells x genes (e.g., the UC colon mucosa epithelial matrix uc_epi.mtx from Single Cell Portal SCP551), then build a SCPHERE model with n_gene equal to the gene count, n_batch=[30, 3, 2] for the three 0-based batch vectors (patient, health, location), z_dim=2, latent_dist='vmf' (spherical) or 'wn' (hyperbolic), observation_dist='nb', and seed=0; for datasets without batch factors set n_batch=0 with an artificial all -1 batch vector. Train with Trainer using max_epoch=n_epochs, mb_size=128, learning_rate=0.001, monitoring log-likelihood and KL-divergence traces via plot_trace. Set batch_invariant=True so only gene expression feeds the encoder, enabling mapping of new (held-out) patients unseen during training. Save the model with model.save_sess, embed cells with model.encode(x, batch), and compute per-cell log-likelihoods with model.get_log_likelihood. Benchmark against t-SNE/UMAP/PHATE embeddings or batch-correction methods (Harmony, LIGER, Seurat3 CCA) using k-NN and logistic-regression cell-type classification accuracy. Set n_epochs by the number of cells, as the article does: 2000 below 10,000 cells, 500 between 10,000 and 100,000, 250 for its immune dataset. For any other size it gives no number: choose one and report it. The README uses 250 in both its demo and its example. By this rule, the article's 64,457 colon epithelial cells call for 500 epochs.
 
 ## Related tools
 
@@ -115,7 +115,10 @@ Load the sparse count matrix with scPhere's read_mtx and transpose to cells x ge
 ## Examples
 
 ```
-model = SCPHERE(n_gene=x.shape[1], n_batch=[30, 3, 2], z_dim=2, latent_dist='vmf', batch_invariant=False, observation_dist='nb', seed=0); Trainer(model=model, x=x, batch_id=batch, max_epoch=250, mb_size=128, learning_rate=0.001).train()
+cells, study_immune_data = x.shape[0], False  # True only for the immune cells of the article
+n_epochs = 2000 if cells < 10000 else 500 if 10000 < cells < 100000 else 250 if study_immune_data else None
+if n_epochs is None: raise ValueError("the article gives no number of epochs for this size: choose one and report it")
+model = SCPHERE(n_gene=x.shape[1], n_batch=[30, 3, 2], z_dim=2, latent_dist='vmf', batch_invariant=False, observation_dist='nb', seed=0); Trainer(model=model, x=x, batch_id=batch, max_epoch=n_epochs, mb_size=128, learning_rate=0.001).train()
 ```
 
 ## Evaluation signals
@@ -128,6 +131,7 @@ model = SCPHERE(n_gene=x.shape[1], n_batch=[30, 3, 2], z_dim=2, latent_dist='vmf
 
 ## Limitations
 
+- Number of epochs: the article trains for 2000 epochs below 10,000 cells, for 500 between 10,000 and 100,000, and for 250 on its immune dataset, which it describes here as "more than 2,000,000 cells" and elsewhere as 210,614 cells. It says nothing for exactly 10,000 or 100,000 cells, nor for other datasets above 100,000 cells. The README uses 250 epochs twice: in its demo on the blood cells, by the names of the files, and in its example on colon epithelial cells, of which the article counts 64,457.
 - Further studies are required to explore scPhere's abilities in imputing missing counts and removing ambient RNA contamination
 - There are not yet many tools to process data distributed in hyperbolic space, such as efficient k-NN search tools
 - Estimating the uncertainty of aligning cells from batches requires future supervised information; multimodal integration, perturbation modeling, and semi-supervised cell-type annotation are unimplemented extensions
@@ -136,7 +140,7 @@ model = SCPHERE(n_gene=x.shape[1], n_batch=[30, 3, 2], z_dim=2, latent_dist='vmf
 ## Evidence
 
 - [methods] Model construction with multilevel batch vectors and key parameters: "model = SCPHERE(n_gene=x.shape[1], n_batch=[30, 3, 2], z_dim=2, latent_dist='vmf', batch_invariant=False, observation_dist='nb', seed=0)"
-- [methods] Training hyperparameters: "trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=250, mb_size=128, learning_rate=0.001)"
+- [readme] Training hyperparameters: "trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=250, mb_size=128, learning_rate=0.001)"
 - [readme] README usage and data source: "A demo script (`example/script/demo.py`) shows how to run scPhere using data in the folder `example/data`."
 - [readme] No-batch-vector fallback: "batch = np.zeros(x.shape[0]) * -1"
 - [intro] Motivation for spherical latent space: "they assume a multidimensional normal prior for the low-dimensional latent variables, which unfortunately encourages the low-dimensional representations of all cells to the group in the center of the"

@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: HolobiomicsLab/asb-skill-collections
-          ref: 47501c38bc3ce30898f89b38307cc080aa692720
+          ref: 9cf64c0f2837791c4e54180f73f4219d1269ada5
           path: tooling
       - name: Install Python dependencies
         run: python -m pip install pyyaml

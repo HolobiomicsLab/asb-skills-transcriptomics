@@ -76,7 +76,7 @@ Use when you need to validate denoised/imputed single-cell expression by compari
 ## Inputs
 
 - Raw UMI count matrix for the cell population of interest (e.g., UC CD8+ T cells), loaded with pandas/numpy
-- Previously trained batch-invariant scPhere model checkpoint saved via model.save_sess (e.g., uc_epi_model_250epoch)
+- Previously trained batch-invariant scPhere model checkpoint saved via model.save_sess (e.g., uc_epi_model)
 - Gene name/index mapping to locate genes such as CD8A, CD8B, and CD4
 
 ## Outputs
@@ -112,8 +112,9 @@ corr_raw = np.corrcoef(x[:, cd8a_idx], x[:, cd8b_idx])[0,1]; imputed = model.dec
 
 ## Limitations
 
+- Number of epochs: the article trains for 2000 epochs below 10,000 cells, for 500 between 10,000 and 100,000, and for 250 on its immune dataset, which it describes here as "more than 2,000,000 cells" and elsewhere as 210,614 cells. It says nothing for exactly 10,000 or 100,000 cells, nor for other datasets above 100,000 cells. The README uses 250 epochs twice: in its demo on the blood cells, by the names of the files, and in its example on colon epithelial cells, of which the article counts 64,457.
 - The paper states that further studies are required to explore scPhere's abilities in imputing missing counts in scRNA-seq data and removing ambient RNA contamination, so this denoising use is not fully validated generally
-- Imputation quality depends on a previously trained batch-invariant scPhere model; training used max_epoch=250, mb_size=128, learning_rate=0.001, observation_dist='nb'
+- Imputation quality depends on a previously trained batch-invariant scPhere model; the README example trains with max_epoch=250, mb_size=128, learning_rate=0.001, observation_dist='nb'
 - Correlation improvement is demonstrated for CD8A/CD8B in UC CD8+ T cells; other gene pairs or populations may behave differently
 
 ## Evidence

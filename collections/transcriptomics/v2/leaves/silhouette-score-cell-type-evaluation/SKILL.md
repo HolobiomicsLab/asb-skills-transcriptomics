@@ -97,7 +97,7 @@ Use when comparing dimensionality-reduction or VAE embeddings of scRNA-seq data 
 
 ## How to apply
 
-First produce each method's embedding of the same cell-by-gene UMI count matrix: a scPhere model with z_dim=2, latent_dist='vmf', observation_dist='nb', seed=0, trained with Trainer (max_epoch=250, mb_size=128, learning_rate=0.001); a variant with a normal (Euclidean) latent prior; and baselines (t-SNE, UMAP, PHATE). Obtain latent coordinates via model.encode(x, batch) — for datasets with no batch factors use n_batch=0 and an artificial all -1 batch vector (batch = np.zeros(x.shape[0]) * -1). For each embedding, compute the Silhouette score using the provided cell-type labels, then aggregate the scores across the benchmark datasets (the paper's four small UMI datasets) per method. The rationale is that the multidimensional normal prior of standard VAEs encourages all latent representations to group near the origin (cell crowding), which should depress label separation relative to the vMF uniform-prior-on-hypersphere embeddings. Judge success by rendering the per-dataset and aggregated Silhouette-score comparison as a Supplementary-Figs-1–3-style figure and checking the ranking qualitatively matches the reported pattern.
+First produce each method's embedding of the same cell-by-gene UMI count matrix: a scPhere model with z_dim=2, latent_dist='vmf', observation_dist='nb', seed=0, trained with Trainer (max_epoch=n_epochs, mb_size=128, learning_rate=0.001); a variant with a normal (Euclidean) latent prior; and baselines (t-SNE, UMAP, PHATE). Obtain latent coordinates via model.encode(x, batch) — for datasets with no batch factors use n_batch=0 and an artificial all -1 batch vector (batch = np.zeros(x.shape[0]) * -1). For each embedding, compute the Silhouette score using the provided cell-type labels, then aggregate the scores across the benchmark datasets (the paper's four small UMI datasets) per method. The rationale is that the multidimensional normal prior of standard VAEs encourages all latent representations to group near the origin (cell crowding), which should depress label separation relative to the vMF uniform-prior-on-hypersphere embeddings. Judge success by rendering the per-dataset and aggregated Silhouette-score comparison as a Supplementary-Figs-1–3-style figure and checking the ranking qualitatively matches the reported pattern. Set n_epochs by the number of cells, as the article does: 2000 below 10,000 cells, 500 between 10,000 and 100,000, 250 for its immune dataset. For any other size it gives no number: choose one and report it. The README uses 250 in both its demo and its example.
 
 ## Related tools
 
@@ -111,7 +111,10 @@ First produce each method's embedding of the same cell-by-gene UMI count matrix:
 ## Examples
 
 ```
-model = SCPHERE(n_gene=x.shape[1], n_batch=0, z_dim=2, latent_dist='vmf', observation_dist='nb', seed=0); trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=250, mb_size=128, learning_rate=0.001); trainer.train(); z_mean = model.encode(x, batch)
+cells, study_immune_data = x.shape[0], False  # True only for the immune cells of the article
+n_epochs = 2000 if cells < 10000 else 500 if 10000 < cells < 100000 else 250 if study_immune_data else None
+if n_epochs is None: raise ValueError("the article gives no number of epochs for this size: choose one and report it")
+model = SCPHERE(n_gene=x.shape[1], n_batch=0, z_dim=2, latent_dist='vmf', observation_dist='nb', seed=0); trainer = Trainer(model=model, x=x, batch_id=batch, max_epoch=n_epochs, mb_size=128, learning_rate=0.001); trainer.train(); z_mean = model.encode(x, batch)
 ```
 
 ## Evaluation signals
@@ -119,11 +122,12 @@ model = SCPHERE(n_gene=x.shape[1], n_batch=0, z_dim=2, latent_dist='vmf', observ
 - The vMF spherical embeddings show no central crowding: posterior means of distinct cell subsets do not overlap at the origin, unlike the normal-prior variant
 - Silhouette-score ranking across methods (scPhere vMF vs. normal-prior VAE vs. t-SNE/UMAP/PHATE) qualitatively matches the pattern in Supplementary Figs. 1–3, verified by expert visual check
 - All methods are scored on embeddings of the identical count matrices (same cells, same ~cell-by-gene input), so differences reflect embedding geometry, not data preprocessing
-- Trained scPhere model uses the documented reproducibility settings: z_dim=2, latent_dist='vmf', observation_dist='nb', seed=0, max_epoch=250, mb_size=128, learning_rate=0.001
-- Training trace (log-likelihood and KL-divergence per iteration via plot_trace) converges over the 250 epochs before embeddings are extracted
+- Trained scPhere model uses the documented reproducibility settings: z_dim=2, latent_dist='vmf', observation_dist='nb', seed=0, max_epoch set by the number of cells, mb_size=128, learning_rate=0.001
+- Training trace (log-likelihood and KL-divergence per iteration via plot_trace) converges over the chosen number of epochs before embeddings are extracted
 
 ## Limitations
 
+- Number of epochs: the article trains for 2000 epochs below 10,000 cells, for 500 between 10,000 and 100,000, and for 250 on its immune dataset, which it describes here as "more than 2,000,000 cells" and elsewhere as 210,614 cells. It says nothing for exactly 10,000 or 100,000 cells, nor for other datasets above 100,000 cells. The README uses 250 epochs twice: in its demo on the blood cells, by the names of the files, and in its example on colon epithelial cells, of which the article counts 64,457.
 - Silhouette-score agreement with the paper's figure is a qualitative (expert visual) check, not a strict numeric threshold
 - The paper notes scPhere's ability to impute missing counts and remove ambient RNA contamination requires further validation, so embeddings of very noisy matrices may affect label-separation scores
 - scPhere was tested on Python 3.6.7 with tensorflow v1.14.0 and tensorflow-probability v0.7.0; newer TensorFlow 2.x environments may break the model/trainer code
